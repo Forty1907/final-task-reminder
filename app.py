@@ -40,13 +40,15 @@ def init_db():
     )
     """)
 
+    # ✅ تم إضافة admin_id
     db.execute("""
     CREATE TABLE IF NOT EXISTS tasks(
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         title TEXT,
         deadline TEXT,
         status TEXT,
-        user_id INTEGER
+        user_id INTEGER,
+        admin_id INTEGER
     )
     """)
 
@@ -232,19 +234,11 @@ def sync_loop():
     while True:
 
         sync_telegram()
-
         time.sleep(10)
 
 
-threading.Thread(
-    target=reminder_engine,
-    daemon=True
-).start()
-
-threading.Thread(
-    target=sync_loop,
-    daemon=True
-).start()
+threading.Thread(target=reminder_engine, daemon=True).start()
+threading.Thread(target=sync_loop, daemon=True).start()
 
 
 # ---------------- LOGIN ----------------
@@ -403,14 +397,16 @@ def add_task():
 
     db = get_db()
 
+    # ✅ حفظ admin_id
     db.execute("""
-    INSERT INTO tasks(title,deadline,status,user_id)
-    VALUES(?,?,?,?)
+    INSERT INTO tasks(title,deadline,status,user_id,admin_id)
+    VALUES(?,?,?,?,?)
     """, (
         request.form["title"],
         request.form["deadline"],
         "pending",
-        request.form["user_id"]
+        request.form["user_id"],
+        session["user_id"]
     ))
 
     task_id = db.execute(
@@ -430,19 +426,30 @@ def add_task():
             None
         ))
 
-    user = db.execute("""
-    SELECT telegram_chat_id
-    FROM users
-    WHERE id=?
-    """, (
-        request.form["user_id"],
-    )).fetchone()
+    # ✅ الحصول على اسم الأدمن واليوزر
+    admin = db.execute(
+        "SELECT username FROM users WHERE id=?",
+        (session["user_id"],)
+    ).fetchone()
 
-    if user and user["telegram_chat_id"]:
+    assigned_user = db.execute(
+        "SELECT username,telegram_chat_id FROM users WHERE id=?",
+        (request.form["user_id"],)
+    ).fetchone()
+
+    if assigned_user and assigned_user["telegram_chat_id"]:
+
+        message = (
+            f"📌 New Task Assigned to you ({assigned_user['username']}) "
+            f"from ({admin['username']})\n\n"
+            f"Task: {request.form['title']}\n"
+            f"Deadline: {request.form['deadline']}\n\n"
+            f"Please complete it on time."
+        )
 
         send_telegram(
-            user["telegram_chat_id"],
-            f"📌 New Task Assigned\n\n{request.form['title']}"
+            assigned_user["telegram_chat_id"],
+            message
         )
 
     db.commit()
@@ -491,15 +498,8 @@ def delete_task(id):
 
     db = get_db()
 
-    db.execute(
-        "DELETE FROM tasks WHERE id=?",
-        (id,)
-    )
-
-    db.execute(
-        "DELETE FROM task_reminders WHERE task_id=?",
-        (id,)
-    )
+    db.execute("DELETE FROM tasks WHERE id=?", (id,))
+    db.execute("DELETE FROM task_reminders WHERE task_id=?", (id,))
 
     db.commit()
 
@@ -541,4 +541,3 @@ if __name__ == "__main__":
     print("http://192.168.1.6:5000")
 
     app.run(host="0.0.0.0", port=5000, debug=True)
-
