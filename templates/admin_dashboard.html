@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>Admin Dashboard</title>
+
+<style>
+
+body{
+background:#0f172a;
+color:white;
+font-family:Arial;
+padding:20px;
+}
+
+.topbar{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:20px;
+}
+
+.card{
+background:#1e293b;
+padding:20px;
+margin-bottom:20px;
+border-radius:10px;
+}
+
+button{
+background:#3b82f6;
+color:white;
+border:none;
+padding:6px 12px;
+border-radius:6px;
+cursor:pointer;
+}
+
+button:hover{
+background:#2563eb;
+}
+
+a{
+color:#60a5fa;
+text-decoration:none;
+margin-right:10px;
+}
+
+table{
+width:100%;
+margin-top:10px;
+border-collapse:collapse;
+}
+
+td,th{
+padding:10px;
+border-bottom:1px solid #333;
+}
+
+input,select{
+padding:6px;
+margin:4px;
+border-radius:6px;
+border:none;
+}
+
+.badge{
+padding:4px 8px;
+border-radius:6px;
+font-size:12px;
+}
+
+.pending{
+background:#f59e0b;
+}
+
+.waiting{
+background:#3b82f6;
+}
+
+.approved{
+background:#10b981;
+}
+
+.bell{
+cursor:pointer;
+font-size:20px;
+}
+
+</style>
+
+<script>
+
+function loadNotifications(){
+
+fetch("/api/notifications")
+
+.then(res=>res.json())
+
+.then(data=>{
+
+document.getElementById("bellCount").innerText=data.length;
+
+});
+
+}
+
+setInterval(loadNotifications,3000);
+
+</script>
+
+</head>
+<body onload="loadNotifications()">
+
+
+<div class="topbar">
+
+<div>
+
+<h2>Admin Dashboard</h2>
+
+<a href="/dashboard">🏠 Home</a>
+
+<a href="/logout">Logout</a>
+
+</div>
+
+<div class="bell">
+
+🔔 <span id="bellCount">0</span>
+
+</div>
+
+</div>
+
+
+<div class="card">
+
+<h3>Stats</h3>
+
+Users: {{stats.users}} |
+Tasks: {{stats.tasks}} |
+Pending: {{stats.pending}} |
+Waiting: {{stats.waiting}} |
+Approved: {{stats.approved}}
+
+</div>
+
+
+
+<div class="card">
+
+<h3>Add User</h3>
+
+<form method="post" action="/add_user">
+
+<input name="username" placeholder="Username" required>
+
+<input name="password" placeholder="Password" required>
+
+<input name="telegram" placeholder="@telegram username">
+
+<button>Add User</button>
+
+</form>
+
+</div>
+
+
+
+<div class="card">
+
+<h3>Users</h3>
+
+<table>
+
+<tr>
+
+<th>Username</th>
+<th>Action</th>
+
+</tr>
+
+{% for u in users %}
+
+<tr>
+
+<td>{{u.username}}</td>
+
+<td>
+
+<a href="/delete_user/{{u.id}}">
+
+Delete
+
+</a>
+
+</td>
+
+</tr>
+
+{% endfor %}
+
+</table>
+
+</div>
+
+
+
+<div class="card">
+
+<h3>Add Task</h3>
+
+<form method="post" action="/add_task">
+
+<input name="title" placeholder="Task title" required>
+
+<input name="deadline" type="datetime-local">
+
+<select name="user_id">
+
+{% for u in users %}
+
+<option value="{{u.id}}">
+
+{{u.username}}
+
+</option>
+
+{% endfor %}
+
+</select>
+
+
+<select name="interval">
+
+<option value="1">1 minute</option>
+<option value="5">5 minutes</option>
+<option value="10">10 minutes</option>
+<option value="30">30 minutes</option>
+<option value="60">1 hour</option>
+<option value="1440">1 day</option>
+<option value="2880">2 days</option>
+<option value="10080">7 days</option>
+<option value="14400">10 days</option>
+<option value="28800">20 days</option>
+
+</select>
+
+
+<button>Add Task</button>
+
+</form>
+
+</div>
+
+
+
+<div class="card">
+
+<h3>Tasks</h3>
+
+<table>
+
+<tr>
+
+<th>User</th>
+<th>Task</th>
+<th>Deadline</th>
+<th>Status</th>
+<th>Action</th>
+
+</tr>
+
+{% for t in tasks %}
+
+<tr>
+
+<td>{{t.username}}</td>
+
+<td>{{t.title}}</td>
+
+<td>{{t.deadline}}</td>
+
+<td>
+
+{% if t.status=="pending" %}
+
+<span class="badge pending">
+
+Pending
+
+</span>
+
+{% elif t.status=="waiting" %}
+
+<span class="badge waiting">
+
+Waiting Approval
+
+</span>
+
+{% elif t.status=="approved" %}
+
+<span class="badge approved">
+
+Completed
+
+</span>
+
+{% endif %}
+
+</td>
+
+<td>
+
+{% if t.status=="waiting" %}
+
+<a href="/approve/{{t.id}}">
+
+Approve
+
+</a>
+
+{% endif %}
+
+<a href="/delete_task/{{t.id}}">
+
+Delete
+
+</a>
+
+</td>
+
+</tr>
+
+{% endfor %}
+
+</table>
+
+</div>
+
+
+
+</body>
+</html>

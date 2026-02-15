@@ -1,0 +1,11 @@
+
+{% extends "base.html" %}
+{% block content %}
+<h1>Users</h1>
+<form method="post" action="/add_user">
+<input name="username">
+<input name="password">
+<input name="telegram">
+<button>Add</button>
+</form>
+{% endblock %}

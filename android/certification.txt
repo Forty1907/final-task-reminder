@@ -1,0 +1,24 @@
+---------------------------------------------------
+Here are the ownership and the certification details
+of the Task Reminder 1.0
+---------------------------------------------------
+
+app_name - 						Task Reminder
+app_alias - 					taskreminder
+app_author_name - 				My Company
+app_author_organizational - 	My Company
+app_author_organization - 		My Company
+app_author_locality - 			My Company
+app_author_state - 				Al Qahirah
+app_author_country - 			Egypt
+app_password - 					wKRf1zXO4C7L
+app_versionName - 				versionName "1.0"
+app_versionCode - 				100
+
+---------------------------------------------------
+The certification was created by WebIntoApp.com at
+the Saturday 14th of February 2026 11:37:30 PM
+
+https://webintoapp.com
+---------------------------------------------------
+

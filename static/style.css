@@ -1,0 +1,8 @@
+
+body{background:#0f172a;color:white;font-family:Arial;margin:0}
+.sidebar{position:fixed;width:220px;height:100%;background:#1e293b;padding:20px}
+.sidebar a{display:block;color:white;margin:10px 0;text-decoration:none}
+.main{margin-left:240px;padding:20px}
+.card{background:#1e293b;padding:15px;margin:10px;border-radius:10px}
+.login-bg{display:flex;justify-content:center;align-items:center;height:100vh;background:linear-gradient(135deg,#0f172a,#1e293b)}
+.login-card{background:#1e293b;padding:40px;border-radius:12px}

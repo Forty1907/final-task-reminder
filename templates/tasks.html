@@ -1,0 +1,21 @@
+
+{% extends "base.html" %}
+{% block content %}
+<h1>Tasks</h1>
+<form method="post" action="/add_task">
+<input name="title">
+<input type="datetime-local" name="deadline">
+<select name="user_id">
+{% for u in users %}
+<option value="{{u.id}}">{{u.username}}</option>
+{% endfor %}
+</select>
+<button>Add</button>
+</form>
+
+<table>
+{% for t in tasks %}
+<tr><td>{{t.title}}</td><td>{{t.username}}</td><td>{{t.status}}</td></tr>
+{% endfor %}
+</table>
+{% endblock %}

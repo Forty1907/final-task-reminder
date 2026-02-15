@@ -1,0 +1,30 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<link rel="stylesheet" href="/static/style.css">
+<script>
+async function updateBell(){
+let r=await fetch("/api/notifications");
+let data=await r.json();
+document.getElementById("bell").innerText="🔔 "+data.length;
+}
+setInterval(updateBell,2000);
+</script>
+</head>
+<body>
+
+<div class="sidebar">
+<a href="/dashboard">Home</a>
+<a href="/tasks">Tasks</a>
+<a href="/users">Users</a>
+<a href="/logout">Logout</a>
+<div id="bell">🔔 0</div>
+</div>
+
+<div class="main">
+{% block content %}{% endblock %}
+</div>
+
+</body>
+</html>
